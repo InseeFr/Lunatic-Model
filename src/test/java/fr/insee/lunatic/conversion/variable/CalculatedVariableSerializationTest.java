@@ -80,6 +80,27 @@ class CalculatedVariableSerializationTest {
               ]
             }""";
 
+    private final String calculatedVarIsInternal = """
+            {
+              "componentType": "Questionnaire",
+              "variables": [
+                {
+                  "variableType": "CALCULATED",
+                  "name": "FOO_CALCULATED_VAR",
+                  "dimension": 0,
+                  "expression": {
+                    "value": "VAR1 + VAR2",
+                    "type": "VTL"
+                  },
+                  "bindingDependencies": [
+                    "VAR1",
+                    "VAR2"
+                  ],
+                  "isInternal": true
+                }
+              ]
+            }""";
+
     private final JsonSerializer jsonSerializer = new JsonSerializer();
     private final JsonDeserializer jsonDeserializer = new JsonDeserializer();
 
@@ -139,6 +160,25 @@ class CalculatedVariableSerializationTest {
     }
 
     @Test
+    void serializeCalculatedVariable_isInternal() throws SerializationException, JSONException {
+        //
+        Questionnaire questionnaire = new Questionnaire();
+        CalculatedVariableType calculatedVariableType = new CalculatedVariableType();
+        calculatedVariableType.setName("FOO_CALCULATED_VAR");
+        calculatedVariableType.setDimension(VariableDimension.SCALAR);
+        calculatedVariableType.setExpression(new LabelType());
+        calculatedVariableType.getExpression().setValue("VAR1 + VAR2");
+        calculatedVariableType.getExpression().setType(LabelTypeEnum.VTL);
+        calculatedVariableType.getBindingDependencies().addAll(List.of("VAR1", "VAR2"));
+        calculatedVariableType.setIsInternal(true);
+        questionnaire.getVariables().add(calculatedVariableType);
+        //
+        String result = jsonSerializer.serialize(questionnaire);
+        //
+        JSONAssert.assertEquals(calculatedVarIsInternal, result, JSONCompareMode.STRICT);
+    }
+
+    @Test
     void deserializeCalculatedVariable() throws SerializationException {
         //
         Questionnaire questionnaire = jsonDeserializer.deserialize(
@@ -153,6 +193,20 @@ class CalculatedVariableSerializationTest {
         assertEquals("VAR1 + VAR2", calculatedVariableType.getExpression().getValue());
         assertEquals(LabelTypeEnum.VTL, calculatedVariableType.getExpression().getType());
         assertEquals(List.of("VAR1", "VAR2"), calculatedVariableType.getBindingDependencies());
+    }
+
+    @Test
+    void deserializeCalculatedVariable_isInternal() throws SerializationException {
+        //
+        Questionnaire questionnaire = jsonDeserializer.deserialize(
+                new ByteArrayInputStream(calculatedVarIsInternal.getBytes()));
+        //
+        assertEquals(1, questionnaire.getVariables().size());
+        CalculatedVariableType calculatedVariableType = assertInstanceOf(CalculatedVariableType.class,
+                questionnaire.getVariables().getFirst());
+        assertEquals(VariableTypeEnum.CALCULATED, calculatedVariableType.getVariableType());
+        assertEquals("FOO_CALCULATED_VAR", calculatedVariableType.getName());
+        assertEquals(Boolean.TRUE, calculatedVariableType.getIsInternal());
     }
 
     @Test
