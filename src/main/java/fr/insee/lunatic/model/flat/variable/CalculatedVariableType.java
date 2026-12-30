@@ -2,6 +2,7 @@ package fr.insee.lunatic.model.flat.variable;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.insee.lunatic.model.flat.LabelType;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,6 +35,10 @@ public class CalculatedVariableType extends VariableType {
      * (e.g. it is an exploitation variable that will be calculated later). */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     protected Boolean isIgnoredByLunatic;
+
+    @JsonProperty("isInternal")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    protected Boolean isInternal;
 
     /**
      * Returns the list of the 'shape from' variable names.
